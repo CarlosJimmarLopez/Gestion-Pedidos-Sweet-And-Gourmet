@@ -1,0 +1,58 @@
+[
+  {
+    "sku": "CP42001",
+    "file": "data/fabrica.js"
+  },
+  {
+    "sku": "LE0620",
+    "file": "data/fabrica.js"
+  },
+  {
+    "sku": "AB1083",
+    "file": "data/fabrica.js"
+  },
+  {
+    "sku": "AB1087",
+    "file": "data/fabrica.js"
+  },
+  {
+    "sku": "AB1061",
+    "file": "data/fabrica.js"
+  },
+  {
+    "sku": "EV4B",
+    "file": "data/tienda.js"
+  },
+  {
+    "sku": "OS4B",
+    "file": "data/tienda.js"
+  },
+  {
+    "sku": "SBMATC-F",
+    "file": "data/tienda.js"
+  },
+  {
+    "sku": "TL80",
+    "file": "data/tienda.js"
+  },
+  {
+    "sku": "TS4B",
+    "file": "data/tienda.js"
+  },
+  {
+    "sku": "EV14",
+    "file": "data/tienda.js"
+  },
+  {
+    "sku": "TS14",
+    "file": "data/tienda.js"
+  },
+  {
+    "sku": "MI96058",
+    "file": "data/tienda.js"
+  },
+  {
+    "sku": "OCG00002",
+    "file": "data/tienda.js"
+  }
+]

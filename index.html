@@ -1,0 +1,267 @@
+<!-- Define el tipo de documento como HTML5 -->
+<!DOCTYPE html>
+<!-- La raíz del documento, con el idioma español especificado -->
+<html lang="es">
+<!-- Contiene metadatos e información sobre el documento -->
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Pedidos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Outfit:wght@300;400;600;800&display=swap"
+        rel="stylesheet">
+    <link rel="preload" as="image" href="imagen/fondo.jpg">
+    <link rel="stylesheet" href="style.css">
+</head>
+<!-- Contiene todo el contenido visible de la página web -->
+
+<body>
+    <!-- Pantalla de selección de ubicación -->
+    <div id="location-selection-screen">
+        <div class="landing-glass-card">
+            <h1>"Gestión inteligente, pedidos impecables: Somos Sweet & Gourmet"</h1>
+            <div class="logo-container">
+                <img src="imagen/sweet.png" alt="Sweet & Gourmet Logo" class="floating-logo">
+            </div>
+            <div class="location-buttons">
+                <button class="location-button" data-location="Tienda">
+                    <span class="icon">🏪</span>
+                    <span class="text">Ingresar a Tienda</span>
+                </button>
+                <button class="location-button" data-location="Cocina">
+                    <span class="icon">🍳</span>
+                    <span class="text">Ingresar a Cocina</span>
+                </button>
+                <button class="location-button" data-location="Fábrica">
+                    <span class="icon">🏭</span>
+                    <span class="text">Ingresar a Fábrica</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pantalla de pedidos, inicialmente oculta -->
+    <div id="order-screen" class="hidden">
+        <header class="compact-header">
+            <div id="location-info" class="header-left">
+                <div class="location-input-wrapper">
+                    <input type="text" id="location-name-input" placeholder="Local" title="Local de trabajo">
+                </div>
+                <div class="date-input-wrapper">
+                    <input type="date" id="order-date-input" title="Fecha de orden"
+                        onclick="try{this.showPicker();}catch(e){}">
+                </div>
+            </div>
+            <div class="category-filter-container header-center" style="display: flex; gap: 10px;">
+                <input type="text" id="product-search-input" class="premium-input search-input"
+                    placeholder="Buscar producto..." title="Buscar producto por nombre">
+                <select id="category-select" class="premium-select" title="Seleccionar categoría">
+                    <!-- Options rellenadas vía JS -->
+                </select>
+            </div>
+            <div class="header-buttons header-right">
+                <button id="view-order-button" class="action-btn primary-action">Ver Pedido <span id="order-badge"
+                        class="order-badge hidden">0</span></button>
+                <button id="back-to-location-selection" class="action-btn secondary-action">x Cambiar Local</button>
+            </div>
+        </header>
+        <main>
+            <div class="product-list">
+                <div id="empty-category-state" class="empty-state-container">
+                    <div class="empty-state-icon">📁</div>
+                    <h3>Comienza tu Pedido</h3>
+                    <p>Selecciona una categoría en la barra superior o usa el buscador para ver los productos
+                        disponibles en este local.</p>
+                </div>
+
+                <div id="product-list-header" class="product-list-header hidden"
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h2 id="category-name"></h2>
+                    <button id="add-custom-product-button" class="action-btn"
+                        style="background-color: var(--primary-color); color: white; box-shadow: 0 4px 10px rgba(233, 30, 99, 0.3);">+
+                        Añadir Producto Manual a "Otros"</button>
+                </div>
+                <div id="table-container" class="hidden">
+                    <table id="product-table">
+                        <thead>
+                            <tr>
+                                <th>SKU</th>
+                                <th>CODIGOBARRAS</th>
+                                <th>PRODUCTO</th>
+                                <th>MARCA</th>
+                                <th>CATEGORÍA</th>
+                                <th>UM</th>
+                                <th>PEDIDO</th>
+                                <th>STOCK</th>
+                                <th></th>
+                                <th>ELIMINAR</th>
+                            </tr>
+                        </thead>
+                        <tbody id="product-items"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Modal de Resumen de Pedido -->
+            <div id="order-summary-modal" class="modal-overlay hidden">
+                <div class="order-summary">
+                    <button id="close-summary-button" class="close-button">&times;</button>
+                    <h2>Resumen del Pedido</h2>
+                    <button id="confirm-order-button"
+                        style="display: block; margin: 0 auto 1.5rem auto; padding: 0.4rem 1rem; font-size: 0.9rem; border-radius: 6px;">Confirmar
+                        y Descargar</button>
+                    <ul id="order-items"></ul>
+                </div>
+            </div>
+
+            <!-- *** MODAL SIMPLIFICADO *** -->
+            <div id="add-product-modal" class="modal-overlay hidden">
+                <div class="add-product-form">
+                    <button id="close-add-product-button" class="close-button">&times;</button>
+                    <h2>Agregar Producto Manualmente</h2>
+                    <form id="new-product-form">
+                        <div class="form-group">
+                            <label for="new-product-name">Nombre del Producto</label>
+                            <input type="text" id="new-product-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="new-product-quantity">Cantidad</label>
+                            <input type="number" id="new-product-quantity" min="1" required>
+                        </div>
+                        <div class="form-buttons">
+                            <button type="button" id="cancel-add-product-button">Cancelar</button>
+                            <button type="submit" id="confirm-add-product-button">Confirmar y Agregar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Modal de Confirmación: Ingresar a sección -->
+    <div id="confirm-entry-modal" class="modal-overlay hidden">
+        <div class="confirm-modal-content confirm-entry-content">
+            <div class="confirm-icon" id="confirm-entry-icon">📍</div>
+            <h3 id="confirm-entry-title">¿Ingresar?</h3>
+            <p id="confirm-entry-message">¿Deseas continuar?</p>
+            <div class="confirm-buttons">
+                <button id="cancel-entry-button" class="confirm-btn-cancel">Cancelar</button>
+                <button id="confirm-entry-button" class="confirm-btn-ok entry-confirm-btn">Sí, ingresar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmación: Cambiar Local -->
+    <div id="confirm-location-modal" class="modal-overlay hidden">
+        <div class="confirm-modal-content">
+            <div class="confirm-icon">⚠️</div>
+            <h3>¿Cambiar de local?</h3>
+            <p>Si cambias de local, <strong>perderás todos los productos</strong> que tienes en tu pedido actual.</p>
+            <p class="confirm-sub">Asegúrate de haber descargado el pedido antes de continuar.</p>
+            <div class="confirm-buttons">
+                <button id="cancel-location-change" class="confirm-btn-cancel">Cancelar</button>
+                <button id="confirm-location-change" class="confirm-btn-ok">Sí, cambiar local</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2026 Tienda Sweet & Gourmet Chile Todos los derechos reservados. Diseñado por Carlos López Álvarez</p>
+    </footer>
+
+    <!-- Elementos Flotantes (Modo Oscuro, Notificaciones) -->
+    <button id="theme-toggle" class="floating-theme-btn" title="Alternar Modo Oscuro">🌙</button>
+    <button id="help-toggle" class="floating-help-btn" title="Ayuda / Manual de uso">❓</button>
+    <div id="toast-container"></div>
+
+    <!-- Modal de Ayuda / Manual de uso -->
+    <div id="help-modal" class="modal-overlay hidden">
+        <div class="help-modal-content">
+            <button id="close-help-button" class="close-button">&times;</button>
+            <div class="help-header">
+                <span class="help-logo">📋</span>
+                <h2>Cómo usar la app</h2>
+            </div>
+
+            <div class="help-steps">
+
+                <div class="help-step">
+                    <div class="step-number">1</div>
+                    <div class="step-body">
+                        <h3>Selecciona tu Área</h3>
+                        <p>En la pantalla de inicio ingresa a tu área correspondiente: <strong>🏪 Tienda</strong>,
+                            <strong>🍳 Cocina</strong> o <strong>🏭 Fábrica</strong>.</p>
+                    </div>
+                </div>
+
+                <div class="help-step">
+                    <div class="step-number">2</div>
+                    <div class="step-body">
+                        <h3>Busca Productos</h3>
+                        <p>Utiliza la barra de búsqueda o el filtro de categorías en la parte superior para encontrar
+                            rápidamente lo que necesitas.</p>
+                    </div>
+                </div>
+
+                <div class="help-step">
+                    <div class="step-number">3</div>
+                    <div class="step-body">
+                        <h3>Agrega a tu Pedido</h3>
+                        <p>Escribe la <strong>cantidad</strong> que requieres (opcionalmente el stock actual) y presiona
+                            <strong>✔ Agregar</strong>. La fila se resaltará para confirmar el registro.</p>
+                    </div>
+                </div>
+
+                <div class="help-step">
+                    <div class="step-number">4</div>
+                    <div class="step-body">
+                        <h3>Gestión de Imprevistos</h3>
+                        <p>Si algún producto no se encuentra en la lista, usa el botón color café <strong>"+ Añadir
+                                Producto Manual"</strong>, escribe su nombre y la cantidad.</p>
+                    </div>
+                </div>
+
+                <div class="help-step">
+                    <div class="step-number">5</div>
+                    <div class="step-body">
+                        <h3>Revisa y Ajusta</h3>
+                        <p>Toca el botón <strong>"Ver Pedido"</strong> para revisar tu carrito. Desde este panel puedes
+                            quitar productos utilizando el botón rojo <strong>Eliminar</strong>.</p>
+                    </div>
+                </div>
+
+                <div class="help-step">
+                    <div class="step-number">6</div>
+                    <div class="step-body">
+                        <h3>Descarga el Excel</h3>
+                        <p>Cuando finalices, abre "Ver Pedido", verifica que esté todo en orden y presiona
+                            <strong>"Confirmar y Descargar"</strong> para generar tu documento.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="help-tips">
+                <p>💡 <strong>Modificar:</strong> Si te equivocaste con una cantidad, escribe el número correcto y
+                    vuelve a presionar "✔ Agregar" para actualizarlo.</p>
+                <p>💡 <strong>Ajuste Rápido:</strong> También puedes usar la <strong>✕</strong> junto a la cantidad para
+                    vaciar el campo rápidamente o borrarlo del pedido regresándolo a cero.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts de JavaScript -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+    <script src="data/fabrica.js"></script>
+    <script src="data/cocina.js"></script>
+    <script src="data/tienda.js"></script>
+    <script src="data/precios.js"></script>
+    <script src="XLSX.writeFile.js"></script>
+    <script src="main.js"></script>
+</body>
+
+</html>
